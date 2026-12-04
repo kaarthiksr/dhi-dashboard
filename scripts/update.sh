@@ -19,9 +19,8 @@ python3 -I scripts/build.py "$TDIR"
 git add -A
 if git diff --cached --quiet; then echo "No changes to commit"; else
   git commit -q -m "Update dashboard with telemetry from $(basename "$ZIP")"
-  git push -q origin main
-  echo "Pushed to GitHub"
 fi
+git push -q origin main && echo "GitHub is up to date"
 
 python3 -I - "$ROOT/index.html" "$WORK/deploy.json" <<'EOF'
 import base64, json, sys
