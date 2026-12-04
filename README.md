@@ -29,11 +29,13 @@ Filters: environment, call app, and window (whole export or last 7 days).
 
 The copies in `data/` are for reference. `index.html` embeds the same data.
 
-To regenerate the derived files from a new export:
+## Updating with new telemetry
 
 ```bash
-python3 scripts/derive.py <telemetry_dir> data/
+scripts/update.sh path/to/dhi-telemetry.zip
 ```
+
+This rebuilds `index.html` and `data/` from the export, commits and pushes to GitHub, and deploys to Vercel (set `VERCEL_TOKEN` when running it on your own machine). Page code lives in `src/`; `index.html` is generated.
 
 ## Known data caveats
 

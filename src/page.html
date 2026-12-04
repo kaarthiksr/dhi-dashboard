@@ -1,0 +1,661 @@
+<style>
+.dc{--dc-accent:#4f46e5;display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.dc *{box-sizing:border-box;min-width:0}
+.dc-nav{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:2px;padding-top:var(--cds-pad-sm)}
+.dc-brand{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 2px}
+.dc-brandsub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.dc-tab{all:unset;cursor:pointer;display:block;padding:8px 12px;border-radius:var(--cds-radius);line-height:1.3}
+.dc-tab small{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.dc-tab:hover{background:var(--color-panel)}
+.dc-tab:focus-visible{outline:2px solid var(--dc-accent)}
+.dc-tab.on{background:color-mix(in srgb,var(--dc-accent) 12%,transparent);font-weight:var(--cds-font-weight-medium)}
+.dc-tab.on small{color:var(--color-fg)}
+.dc-main{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.dc-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.dc-filters label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);display:flex;gap:6px;align-items:center}
+.dc-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 6px;line-height:1.15}
+.dc-head p{margin:0;color:var(--color-fg-muted);max-width:70ch}
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.dc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.dc-kpi h3{margin:0 0 8px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.dc-big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-sub{margin:8px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.dc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.dc-card h2{margin:0 0 4px;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.dc-card .dc-note{margin:0 0 var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.dc-chart{position:relative;min-height:240px}
+.dc-chart svg{display:block;width:100%}
+.dc-chart text{fill:var(--cds-text-secondary);font-size:12px}
+.dc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;white-space:nowrap;z-index:2}
+.dc-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.dc-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.dc-bars{display:flex;flex-direction:column;gap:8px;min-height:120px}
+.dc-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.dc-sec[hidden]{display:none}
+.dc-bar{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:13px}
+.dc-bar .v{text-align:right}
+.dc-bar .t{height:14px;border-radius:3px;background:var(--cds-chart-grid)}
+.dc-bar .f{height:100%;border-radius:3px}
+.dc-bar .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-brief{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.dc-brief li{border-left:3px solid var(--color-border-line);padding:4px 0 4px 12px}
+.dc-brief li.bad{border-color:var(--color-bad)}.dc-brief li.warn{border-color:var(--color-warn)}.dc-brief li.ok{border-color:var(--color-ok)}
+.dc-scroll{overflow-x:auto}
+.dc table{border-collapse:collapse;width:100%;font-size:13px}
+.dc th,.dc td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.dc th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.dc td.n,.dc th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;white-space:nowrap}
+.dc-pill.yes{background:color-mix(in srgb,var(--color-ok) 18%,transparent)}
+.dc-pill.part{background:color-mix(in srgb,var(--color-warn) 22%,transparent)}
+.dc-pill.no{background:color-mix(in srgb,var(--color-fg-muted) 16%,transparent)}
+.dc-link{all:unset;cursor:pointer;color:var(--dc-accent);white-space:nowrap}
+.dc-link:focus-visible{outline:2px solid var(--dc-accent)}
+.dc details summary{cursor:pointer;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+@media (max-width:760px){.dc{grid-template-columns:minmax(0,1fr)}.dc-nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}.dc-tab{white-space:nowrap}.dc-tab small,.dc-brandsub,.dc-brand{display:none}}
+@media print{.dc{grid-template-columns:minmax(0,1fr)}.dc-nav,.dc-filters{display:none}}
+</style>
+
+<div class="dc">
+  <nav class="dc-nav" aria-label="Sections">
+    <p class="dc-brand">Hey Dhi</p>
+    <p class="dc-brandsub">Command Centre · telemetry {{RANGE}}</p>
+    <button class="dc-tab on" data-tab="summary">Today's summary<small>Headline numbers</small></button>
+    <button class="dc-tab" data-tab="users">Keeping users happy<small>First call and coming back</small></button>
+    <button class="dc-tab" data-tab="ai">AI quality &amp; speed<small>Voice replies and timing</small></button>
+    <button class="dc-tab" data-tab="health">App health &amp; servers<small>Joins, errors, restarts</small></button>
+    <button class="dc-tab" data-tab="money">Money &amp; costs<small>AI and speech spend</small></button>
+    <button class="dc-tab" data-tab="coverage">What's measurable<small>Metrics vs telemetry</small></button>
+  </nav>
+
+  <div class="dc-main">
+    <div class="dc-filters" id="filters">
+      <label>Environment
+        <select class="dash-select" id="f-env" aria-label="Environment">
+          <option value="all">Alpha + staging</option><option value="alpha">Alpha</option><option value="staging">Staging</option>
+        </select></label>
+      <label>Call app
+        <select class="dash-select" id="f-lane" aria-label="Call app">
+          <option value="all">All call apps</option><option value="meet">Google Meet</option><option value="teams-browser">Microsoft Teams</option><option value="zoom">Zoom</option>
+        </select></label>
+      <label>Window
+        <select class="dash-select" id="f-win" aria-label="Window">
+          <option value="all">Whole export ({{RANGE}})</option><option value="7d">Last 7 days ({{RANGE7}})</option>
+        </select></label>
+    </div>
+
+    <section id="summary" class="dc-sec">
+      <div class="dc-head">
+        <h1>Today's summary</h1>
+        <p data-draw="finding">—</p>
+      </div>
+      <div class="dc-grid">
+        <div class="dc-card dc-kpi"><h3>Active accounts</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="activeAccounts" data-row="0" data-fmt="int">—</div><p class="dc-sub">Accounts with at least one meeting Dhi joined</p></div>
+        <div class="dc-card dc-kpi"><h3>Meetings Dhi was sent to</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="dispatched" data-row="0" data-fmt="int">—</div><p class="dc-sub"><span data-draw="kpi" data-source="kpi" data-field="joined" data-row="0" data-fmt="int">—</span> joined</p></div>
+        <div class="dc-card dc-kpi"><h3>Joined the meeting</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="joinedPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub"><span data-draw="kpi" data-source="kpi" data-field="notAdmitted" data-row="0" data-fmt="int">—</span> not let in by the host</p></div>
+        <div class="dc-card dc-kpi"><h3>Median time to join</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="medianJoinS" data-row="0" data-fmt="s">—</div><p class="dc-sub">Dispatch to audio connected</p></div>
+        <div class="dc-card dc-kpi"><h3>Voice turns answered</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="answered" data-row="0" data-fmt="int">—</div><p class="dc-sub">of <span data-draw="kpi" data-source="voice" data-field="turns" data-row="0" data-fmt="int">—</span> turns</p></div>
+        <div class="dc-card dc-kpi"><h3>Median reply time</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="p50s" data-row="0" data-fmt="s2">—</div><p class="dc-sub">Model to first audio, slowest 5%: <span data-draw="kpi" data-source="voice" data-field="p95s" data-row="0" data-fmt="s2">—</span></p></div>
+        <div class="dc-card dc-kpi"><h3>Cost per meeting hour</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="costPerHour" data-row="0" data-fmt="usd">—</div><p class="dc-sub">AI and speech only</p></div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="daily-meetings">
+          <h2>Meetings per day, by join result</h2>
+          <p class="dc-note">Every meeting Dhi was dispatched to, UTC days.</p>
+          <div class="dc-legend"><span><i style="background:var(--dc-c0)"></i>Joined</span><span><i style="background:var(--dc-c1)"></i>Not let in by host</span><span><i style="background:var(--cds-chart-status-critical)"></i>Our failure</span></div>
+          <div class="dc-chart" data-draw="dailyChart" data-source="daily"></div>
+        </div>
+        <div class="dc-card" id="brief">
+          <h2>What happened and where to look</h2>
+          <p class="dc-note">Worked out from the numbers on this page for the filters above.</p>
+          <ul class="dc-brief" data-draw="brief" data-source="kpi voice lanes exc"></ul>
+        </div>
+      </div>
+      <div class="dc-card" id="northstar">
+        <h2>North Star: weekly hosts with a useful contribution</h2>
+        <p class="dc-note">Not measurable yet. Telemetry has no customer rating of a contribution, so useful contributions (N01–N05) can't be counted. The closest proxy today is active accounts and voice turns answered, shown above.</p>
+      </div>
+    </section>
+
+    <section id="users" class="dc-sec" hidden>
+      <div class="dc-head"><h1>Keeping users happy</h1><p>How each account's first meeting went and whether it came back on another day.</p></div>
+      <div class="dc-grid">
+        <div class="dc-card dc-kpi"><h3>First meeting worked</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="firstOkPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub"><span data-draw="kpi" data-source="kpi" data-field="firstOk" data-row="0" data-fmt="int">—</span> of <span data-draw="kpi" data-source="kpi" data-field="firstTotal" data-row="0" data-fmt="int">—</span> accounts' first dispatch joined</p></div>
+        <div class="dc-card dc-kpi"><h3>Came back another day</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="returnedPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub"><span data-draw="kpi" data-source="kpi" data-field="returned" data-row="0" data-fmt="int">—</span> accounts joined on 2 or more days</p></div>
+        <div class="dc-card dc-kpi"><h3>Meetings per active account</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="meetingsPerAccount" data-row="0" data-fmt="d1">—</div><p class="dc-sub">Joined meetings only</p></div>
+        <div class="dc-card dc-kpi"><h3>Registered users</h3><div class="dc-big" data-draw="kpi" data-source="usersNow" data-field="users" data-row="0" data-fmt="int">—</div><p class="dc-sub">Latest daily count</p></div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="by-app">
+          <h2>Did Dhi get into the meeting? By call app</h2>
+          <p class="dc-note">Share of dispatches that joined, with the count joined of all sent.</p>
+          <div class="dc-bars" data-draw="laneBars" data-source="lanes"></div>
+        </div>
+        <div class="dc-card" id="users-trend">
+          <h2>Registered users by day</h2>
+          <p class="dc-note">The scheduler's user count, last reading each day.</p>
+          <div class="dc-chart" data-draw="usersChart" data-source="users"></div>
+        </div>
+      </div>
+      <div class="dc-card" id="accounts">
+        <h2>Accounts</h2>
+        <p class="dc-note">Pseudonymous account refs. Ask the product team to map a ref to a customer.</p>
+        <div class="dc-scroll">
+          <table data-source="acct" data-row-key="account">
+            <thead><tr><th data-field="account">Account</th><th class="n" data-field="meetings">Sent</th><th class="n" data-field="joinedPct">Joined</th><th class="n" data-field="activeDays">Active days</th><th data-field="firstOk">First meeting</th><th class="n" data-field="voiceTurns">Voice turns</th><th class="n" data-field="cost">Cost</th><th data-field="last">Last seen</th></tr></thead>
+            <tbody data-draw="acctRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai" class="dc-sec" hidden>
+      <div class="dc-head"><h1>AI quality &amp; speed</h1><p>How often Dhi answers when spoken to, how often it is cut off, and how long people wait.</p></div>
+      <div class="dc-grid">
+        <div class="dc-card dc-kpi"><h3>Voice turns</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="turns" data-row="0" data-fmt="int">—</div><p class="dc-sub">Times Dhi started a reply</p></div>
+        <div class="dc-card dc-kpi"><h3>Answered</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="answeredPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub">Reply finished</p></div>
+        <div class="dc-card dc-kpi"><h3>Cancelled turns</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="interruptedPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub">Stopped before finishing, which may include interruptions</p></div>
+        <div class="dc-card dc-kpi"><h3>Median reply time</h3><div class="dc-big" data-draw="kpi" data-source="voice" data-field="p50s" data-row="0" data-fmt="s2">—</div><p class="dc-sub">Slowest 5%: <span data-draw="kpi" data-source="voice" data-field="p95s" data-row="0" data-fmt="s2">—</span></p></div>
+        <div class="dc-card dc-kpi"><h3>AI calls failed</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="aiFailPct" data-row="0" data-fmt="pct2">—</div><p class="dc-sub"><span data-draw="kpi" data-source="kpi" data-field="aiFailed" data-row="0" data-fmt="int">—</span> of <span data-draw="kpi" data-source="kpi" data-field="aiCalls" data-row="0" data-fmt="int">—</span> calls</p></div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="reply-trend">
+          <h2>Reply time by day</h2>
+          <p class="dc-note">Model start to first audio (seconds). Not yet the full wait from when a person stops speaking.</p>
+          <div class="dc-legend"><span><i style="background:var(--dc-c0)"></i>Median</span><span><i style="background:var(--dc-c1)"></i>Slowest 5%</span></div>
+          <div class="dc-chart" data-draw="replyChart" data-source="voiceDays"></div>
+        </div>
+        <div class="dc-card" id="turn-outcomes">
+          <h2>What happened to each voice turn</h2>
+          <p class="dc-note">Share of all voice turns. Empty means Dhi had nothing to say.</p>
+          <div class="dc-bars" data-draw="outcomeBars" data-source="voiceOutcomes"></div>
+        </div>
+      </div>
+      <div class="dc-card" id="stages">
+        <h2>Where reply time goes</h2>
+        <p class="dc-note">Average milliseconds per stage, from the voice stage timer. End of speech to first audio is the full wait a person feels.</p>
+        <div class="dc-bars" data-draw="stageBars" data-source="stages"></div>
+      </div>
+      <p class="dc-note" data-draw="negNote">—</p>
+    </section>
+
+    <section id="health" class="dc-sec" hidden>
+      <div class="dc-head"><h1>App health &amp; servers</h1><p>Whether Dhi gets into meetings, stays to the end, and what breaks.</p></div>
+      <div class="dc-grid">
+        <div class="dc-card dc-kpi"><h3>Joined the meeting</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="joinedPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub">Not let in: <span data-draw="kpi" data-source="kpi" data-field="notAdmittedPct" data-row="0" data-fmt="pct">—</span></p></div>
+        <div class="dc-card dc-kpi"><h3>Our join failures</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="ourFailures" data-row="0" data-fmt="int">—</div><p class="dc-sub">Sign-in errors or no report from the bot</p></div>
+        <div class="dc-card dc-kpi"><h3>Slowest 10% to join</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="p90JoinS" data-row="0" data-fmt="s">—</div><p class="dc-sub">Median <span data-draw="kpi" data-source="kpi" data-field="medianJoinS" data-row="0" data-fmt="s">—</span></p></div>
+        <div class="dc-card dc-kpi"><h3>Ended cleanly</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="endedCleanPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub">Of joined meetings, bot finished with success</p></div>
+        <div class="dc-card dc-kpi"><h3>Heard audio</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="heardPct" data-row="0" data-fmt="pct">—</div><p class="dc-sub">Of joined meetings that reported it</p></div>
+        <div class="dc-card dc-kpi"><h3>Recap problems</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="recapProblems" data-row="0" data-fmt="int">—</div><p class="dc-sub">Meetings with a failed recap step</p></div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="ends">
+          <h2>How the bot's job ended</h2>
+          <p class="dc-note">Every dispatch, by the runner's final outcome.</p>
+          <div class="dc-bars" data-draw="endBars" data-source="ends"></div>
+        </div>
+        <div class="dc-card" id="exceptions">
+          <h2>Top exceptions</h2>
+          <p class="dc-note">Both environments, whole export. Not affected by filters.</p>
+          <div class="dc-bars" data-draw="excBars" data-source="exc"></div>
+        </div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="platform">
+          <h2>Platform signals per day</h2>
+          <p class="dc-note">Azure container logs, both environments. Not affected by filters.</p>
+          <div class="dc-legend"><span><i style="background:var(--dc-c0)"></i>Failed health probes</span><span><i style="background:var(--dc-c1)"></i>Containers terminated</span><span><i style="background:var(--dc-c2)"></i>Processes exited</span></div>
+          <div class="dc-chart" data-draw="platformChart" data-source="platform"></div>
+        </div>
+        <div class="dc-card" id="delivery">
+          <h2>Recaps and follow-ups going out</h2>
+          <p class="dc-note">Both environments. Follows the window filter only.</p>
+          <div class="dc-scroll">
+            <table data-source="deliv" data-row-key="operation">
+              <thead><tr><th data-field="operation">Step</th><th class="n" data-field="total">Attempts</th><th class="n" data-field="okPct">Succeeded</th><th class="n" data-field="failed">Failed</th></tr></thead>
+              <tbody data-draw="delivRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="money" class="dc-sec" hidden>
+      <div class="dc-head"><h1>Money &amp; costs</h1><p>AI and speech cost from the bridge's cost ledger. Revenue and billing aren't in telemetry yet.</p></div>
+      <div class="dc-grid">
+        <div class="dc-card dc-kpi"><h3>AI and speech cost</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="cost" data-row="0" data-fmt="usd">—</div><p class="dc-sub">For the filtered meetings</p></div>
+        <div class="dc-card dc-kpi"><h3>Cost per meeting hour</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="costPerHour" data-row="0" data-fmt="usd">—</div><p class="dc-sub">Over <span data-draw="kpi" data-source="kpi" data-field="meetingHours" data-row="0" data-fmt="d1">—</span> hours on calls</p></div>
+        <div class="dc-card dc-kpi"><h3>Cost per joined meeting</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="costPerMeeting" data-row="0" data-fmt="usd">—</div><p class="dc-sub">Meetings with a cost record</p></div>
+        <div class="dc-card dc-kpi"><h3>AI tokens</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="inputTokens" data-row="0" data-fmt="k">—</div><p class="dc-sub">In, plus <span data-draw="kpi" data-source="kpi" data-field="outputTokens" data-row="0" data-fmt="k">—</span> out</p></div>
+        <div class="dc-card dc-kpi"><h3>Unpriced usage items</h3><div class="dc-big" data-draw="kpi" data-source="kpi" data-field="unpriced" data-row="0" data-fmt="int">—</div><p class="dc-sub">No price in the table, so cost is a floor</p></div>
+      </div>
+      <div class="dc-two">
+        <div class="dc-card" id="cost-trend">
+          <h2>Cost per day</h2>
+          <p class="dc-note">US dollars, by the day the meeting was dispatched.</p>
+          <div class="dc-chart" data-draw="costChart" data-source="daily"></div>
+        </div>
+        <div class="dc-card" id="cost-accounts">
+          <h2>Highest-cost accounts</h2>
+          <p class="dc-note">Top 8 for the filters above.</p>
+          <div class="dc-bars" data-draw="costBars" data-source="acct"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coverage" class="dc-sec" hidden>
+      <div class="dc-head"><h1>What's measurable today</h1><p>Each metric in the Dhi Metrics Dictionary against what the telemetry export holds.</p></div>
+      <div class="dc-card">
+        <div class="dc-scroll">
+          <table>
+            <thead><tr><th>Metric</th><th>Status</th><th>From telemetry, or what's missing</th></tr></thead>
+            <tbody>
+              <tr><td>N01–N05 North Star, useful hosts, activation, confirmation, value progression</td><td><span class="dc-pill no">Not yet</span></td><td>No contribution ratings, subscription status or signup cohort in telemetry.</td></tr>
+              <tr><td>G01–G07 Reach, signups, CAC, outreach, AI discovery</td><td><span class="dc-pill no">Not yet</span></td><td>Needs web analytics, ads, CRM and billing.</td></tr>
+              <tr><td>A01 First-meeting success</td><td><span class="dc-pill part">Partial</span></td><td>First dispatch per account in the window joined or not. No signup date, so not limited to new hosts.</td></tr>
+              <tr><td>A02–A03 Time to value, milestone conversion</td><td><span class="dc-pill no">Not yet</span></td><td>No signup, useful-reply, recall or WhatsApp events.</td></tr>
+              <tr><td>R01 W1/W4 retention</td><td><span class="dc-pill part">Partial</span></td><td>Days active per account. Only {{DAYS}} days of data and no signup cohort.</td></tr>
+              <tr><td>R02–R03 Paid churn, expansion</td><td><span class="dc-pill no">Not yet</span></td><td>Needs billing.</td></tr>
+              <tr><td>P01 Meeting engagement</td><td><span class="dc-pill yes">Available</span></td><td>Meetings, minutes on call and active accounts (file 07).</td></tr>
+              <tr><td>P02 Active participation</td><td><span class="dc-pill part">Partial</span></td><td>Meetings with voice turns. Invoked vs proactive isn't split.</td></tr>
+              <tr><td>P03 Invocation success</td><td><span class="dc-pill part">Partial</span></td><td>Voice turns answered, cut off, empty. Missed wake phrases need labelled samples.</td></tr>
+              <tr><td>P04 Intervention quality</td><td><span class="dc-pill no">Not yet</span></td><td>Needs human or AI evaluation.</td></tr>
+              <tr><td>P05–P07 Recall, WhatsApp, sharing</td><td><span class="dc-pill part">Partial</span></td><td>Notifications and follow-ups sent (file 02). No recall quality or WhatsApp queries.</td></tr>
+              <tr><td>B01–B05 Extraction, retrieval, grounding, freshness, isolation</td><td><span class="dc-pill no">Not yet</span></td><td>Needs labelled evaluation sets.</td></tr>
+              <tr><td>B06 Voice responsiveness</td><td><span class="dc-pill part">Partial</span></td><td>Reply time p50/p95 and stage averages. Some timings are negative (clock issue). No p99.</td></tr>
+              <tr><td>O01 Join reliability</td><td><span class="dc-pill yes">Available</span></td><td>Join result and reason per dispatch, by call app (file 07).</td></tr>
+              <tr><td>O02 Completion reliability</td><td><span class="dc-pill yes">Available</span></td><td>Runner end reason and whether audio was heard. Audio gaps not counted.</td></tr>
+              <tr><td>O03 Pipeline latency</td><td><span class="dc-pill part">Partial</span></td><td>Stage averages (STT, AI first token, voice first byte). Percentiles only from spans.</td></tr>
+              <tr><td>O04 Error and fallback</td><td><span class="dc-pill yes">Available</span></td><td>Exceptions by type and failed operations (files 02, 06).</td></tr>
+              <tr><td>O05–O08 CPU, GPU, memory, headroom</td><td><span class="dc-pill no">Not yet</span></td><td>Capacity metrics aren't built yet. Container restarts and probe failures shown instead.</td></tr>
+              <tr><td>O09 SLO attainment</td><td><span class="dc-pill no">Not yet</span></td><td>No SLO targets agreed.</td></tr>
+              <tr><td>E02 Direct cost</td><td><span class="dc-pill part">Partial</span></td><td>AI and speech cost per meeting from the cost ledger. No compute or storage allocation.</td></tr>
+              <tr><td>E01, E03–E05 Revenue, margin, NRR, payback</td><td><span class="dc-pill no">Not yet</span></td><td>Needs billing.</td></tr>
+              <tr><td>F01–F10 Customer feedback and recommendations</td><td><span class="dc-pill no">Not yet</span></td><td>No feedback or recommendation records.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+  const num = (x) => (x === null || x === undefined || x === '' ? null : +x);
+  const q = (arr, p) => { if (!arr.length) return null; const s = [...arr].sort((a, b) => a - b); return d3.quantileSorted(s, p); };
+  const r1 = (x, d = 1) => (x === null || !isFinite(x) ? null : +x.toFixed(d));
+  window.DC = { num, q, r1 };
+
+  const inWin = (day, win, days) => win !== '7d' || day >= days[days.length - 7];
+  const filt = (rows) => {
+    const p = dash.params(); const env = p.env || 'all', lane = p.lane || 'all', win = p.win || 'all';
+    const days = [...new Set(rows.map((r) => String(r.DispatchedAt).slice(0, 10)))].sort();
+    return rows.filter((r) => (env === 'all' || r.Env === env) && (lane === 'all' || r.Lane === lane) && inWin(String(r.DispatchedAt).slice(0, 10), win, days));
+  };
+
+  dash.calc('kpi', {
+    title: 'Headline meeting figures', description: 'Joins, time to join, cost and accounts for the meetings matching the filters.',
+    inputs: ['meetings'],
+    fn: (meetings) => {
+      const m = filt(meetings);
+      const joined = m.filter((r) => r.JoinResult === 'joined');
+      const acc = d3.group(m, (r) => r.AccountRef);
+      const joinedAcc = d3.group(joined, (r) => r.AccountRef);
+      const firsts = [...acc.values()].map((rs) => rs.slice().sort((a, b) => (a.DispatchedAt < b.DispatchedAt ? -1 : 1))[0]);
+      const returned = [...joinedAcc.values()].filter((rs) => new Set(rs.map((r) => String(r.DispatchedAt).slice(0, 10))).size >= 2).length;
+      const join = joined.map((r) => num(r.SecondsToJoin)).filter((x) => x !== null);
+      const mins = d3.sum(joined, (r) => num(r.MinutesOnCall) || 0);
+      const costed = m.filter((r) => num(r.CostUsd) !== null);
+      const cost = d3.sum(costed, (r) => num(r.CostUsd));
+      const heard = joined.filter((r) => r.HeardAudio === 'True' || r.HeardAudio === 'False');
+      const aiCalls = d3.sum(m, (r) => num(r.AiCalls) || 0), aiFailed = d3.sum(m, (r) => num(r.AiFailed) || 0);
+      const pct = (a, b) => (b ? r1((100 * a) / b) : null);
+      const notAdmitted = m.filter((r) => r.JoinResult === 'not_admitted').length;
+      return [{
+        dispatched: m.length, joined: joined.length, joinedPct: pct(joined.length, m.length),
+        notAdmitted, notAdmittedPct: pct(notAdmitted, m.length),
+        ourFailures: m.filter((r) => String(r.JoinResult).startsWith('failed') || r.JoinResult === '(runner never reported)').length,
+        activeAccounts: joinedAcc.size, medianJoinS: r1(q(join, 0.5)), p90JoinS: r1(q(join, 0.9)),
+        meetingHours: r1(mins / 60), endedCleanPct: pct(joined.filter((r) => String(r.RunnerEnd).startsWith('success')).length, joined.length),
+        heardPct: pct(heard.filter((r) => r.HeardAudio === 'True').length, heard.length),
+        recapProblems: m.filter((r) => r.RecapProblems && r.RecapProblems !== '[]').length,
+        aiCalls, aiFailed, aiFailPct: pct(aiFailed, aiCalls) === null ? null : r1((100 * aiFailed) / aiCalls, 2),
+        inputTokens: d3.sum(m, (r) => num(r.InputTokens) || 0), outputTokens: d3.sum(m, (r) => num(r.OutputTokens) || 0),
+        cost: r1(cost, 2), costPerHour: mins ? r1(cost / (mins / 60), 2) : null, costPerMeeting: costed.length ? r1(cost / costed.length, 2) : null,
+        unpriced: d3.sum(m, (r) => num(r.UnpricedItems) || 0),
+        firstTotal: firsts.length, firstOk: firsts.filter((r) => r.JoinResult === 'joined').length,
+        firstOkPct: pct(firsts.filter((r) => r.JoinResult === 'joined').length, firsts.length),
+        returned, returnedPct: pct(returned, joinedAcc.size), meetingsPerAccount: joinedAcc.size ? r1(joined.length / joinedAcc.size) : null,
+      }];
+    },
+  });
+
+  dash.calc('daily', {
+    title: 'Meetings and cost per day', description: 'Dispatches per UTC day split by join result, with cost.',
+    inputs: ['meetings'],
+    fn: (meetings) => d3.rollups(filt(meetings), (rs) => ({
+      joined: rs.filter((r) => r.JoinResult === 'joined').length,
+      notAdmitted: rs.filter((r) => r.JoinResult === 'not_admitted').length,
+      failed: rs.filter((r) => r.JoinResult !== 'joined' && r.JoinResult !== 'not_admitted').length,
+      cost: r1(d3.sum(rs, (r) => num(r.CostUsd) || 0), 2),
+    }), (r) => String(r.DispatchedAt).slice(0, 10)).map(([day, v]) => ({ day, ...v })).sort((a, b) => (a.day < b.day ? -1 : 1)),
+  });
+
+  dash.calc('lanes', {
+    title: 'Joins by call app', description: 'Dispatches and joins per call app for the filters (call-app filter ignored).',
+    inputs: ['meetings'],
+    fn: (meetings) => {
+      const p = dash.params();
+      const days = [...new Set(meetings.map((r) => String(r.DispatchedAt).slice(0, 10)))].sort();
+      const m = meetings.filter((r) => (!p.env || p.env === 'all' || r.Env === p.env) && inWin(String(r.DispatchedAt).slice(0, 10), p.win, days));
+      const names = { meet: 'Google Meet', 'teams-browser': 'Microsoft Teams', zoom: 'Zoom' };
+      return d3.rollups(m, (rs) => {
+        const j = rs.filter((r) => r.JoinResult === 'joined');
+        return { sent: rs.length, joined: j.length, joinedPct: r1((100 * j.length) / rs.length), notAdmitted: rs.filter((r) => r.JoinResult === 'not_admitted').length };
+      }, (r) => r.Lane).map(([lane, v]) => ({ lane: names[lane] || lane, ...v })).sort((a, b) => b.sent - a.sent);
+    },
+  });
+
+  dash.calc('acct', {
+    title: 'Accounts', description: 'Per account: meetings sent, joins, days active, first meeting result, voice turns and cost.',
+    inputs: ['meetings'],
+    fn: (meetings) => d3.rollups(filt(meetings), (rs) => {
+      const s = rs.slice().sort((a, b) => (a.DispatchedAt < b.DispatchedAt ? -1 : 1));
+      const j = s.filter((r) => r.JoinResult === 'joined');
+      return {
+        meetings: s.length, joinedPct: r1((100 * j.length) / s.length),
+        activeDays: new Set(j.map((r) => String(r.DispatchedAt).slice(0, 10))).size,
+        firstOk: s[0].JoinResult === 'joined' ? 'Joined' : s[0].JoinResult === 'not_admitted' ? 'Not let in' : 'Failed',
+        voiceTurns: d3.sum(s, (r) => num(r.VoiceTurns) || 0), cost: r1(d3.sum(s, (r) => num(r.CostUsd) || 0), 2),
+        last: String(s[s.length - 1].DispatchedAt).slice(0, 10),
+      };
+    }, (r) => r.AccountRef).map(([account, v]) => ({ account, ...v })).sort((a, b) => b.meetings - a.meetings),
+  });
+
+  dash.calc('ends', {
+    title: 'Bot job endings', description: 'Count of dispatches by the runner end outcome.',
+    inputs: ['meetings'],
+    fn: (meetings) => d3.rollups(filt(meetings), (rs) => rs.length, (r) => r.RunnerEnd || '(none)').map(([end, n]) => ({ end, n })).sort((a, b) => b.n - a.n),
+  });
+
+  const voicePick = (rows) => {
+    const p = dash.params();
+    return rows.filter((r) => r.env === (p.env || 'all') && r.lane === (p.lane || 'all'));
+  };
+  dash.calc('voice', {
+    title: 'Voice turn figures', description: 'Voice turns, outcomes and reply time for the filters.',
+    inputs: ['voiceFile'],
+    fn: (voiceFile) => {
+      const p = dash.params(); const key = p.win === '7d' ? '7D' : 'ALL';
+      const r = voicePick(voiceFile).find((x) => x.day === key);
+      if (!r) return [{ turns: 0, answered: 0, answeredPct: null, interruptedPct: null, p50s: null, p95s: null, negative: 0 }];
+      return [{ ...r, answeredPct: r.turns ? r1((100 * r.answered) / r.turns) : null, interruptedPct: r.turns ? r1((100 * r.interrupted) / r.turns) : null }];
+    },
+  });
+  dash.calc('voiceDays', {
+    title: 'Reply time per day', description: 'Median and 95th percentile reply time per UTC day for the filters.',
+    inputs: ['voiceFile'],
+    fn: (voiceFile) => {
+      const p = dash.params(); const days = [...new Set(voiceFile.map((r) => r.day).filter((d) => d.length === 10))].sort();
+      return voicePick(voiceFile).filter((r) => r.day.length === 10 && inWin(r.day, p.win, days)).sort((a, b) => (a.day < b.day ? -1 : 1)).map((r) => ({ day: r.day, p50s: r.p50s, p95s: r.p95s, timed: r.timed }));
+    },
+  });
+  dash.calc('voiceOutcomes', {
+    title: 'Voice turn outcomes', description: 'Share of voice turns by outcome for the filters.',
+    inputs: ['voice'],
+    fn: (voice) => {
+      const v = voice[0] || {}; const t = v.turns || 0;
+      return [['Answered', v.answered], ['Cancelled', v.interrupted], ['Empty (nothing to say)', v.empty], ['Skipped', v.skipped], ['Failed', v.failed]]
+        .map(([outcome, n]) => ({ outcome, n: n || 0, pct: t ? r1((100 * (n || 0)) / t) : null }));
+    },
+  });
+  dash.calc('stages', {
+    title: 'Voice stage timings', description: 'Average milliseconds per voice stage for the environment filter.',
+    inputs: ['stageFile'],
+    fn: (stageFile) => {
+      const env = dash.params().env || 'all';
+      const label = { eos_to_first_audio: 'End of speech to first audio', input_tx_to_first_audio: 'Audio sent to first audio', eou: 'End-of-turn detection', stt_final: 'Speech-to-text final', dispatch: 'Dispatch', guard_fill: 'Guard fill', llm_ttft: 'AI first token', tts_ttfb: 'Voice first byte' };
+      return stageFile.filter((r) => r.env === env && r.avgMs > 0).map((r) => ({ stage: label[r.stage] || r.stage, avgMs: r.avgMs, samples: r.samples })).sort((a, b) => b.avgMs - a.avgMs);
+    },
+  });
+  dash.calc('users', {
+    title: 'Registered users per day', description: 'Last daily reading of registered users, summed over the chosen environments.',
+    inputs: ['usersFile'],
+    fn: (usersFile) => {
+      const env = dash.params().env || 'all';
+      return d3.rollups(usersFile.filter((r) => env === 'all' || r.env === env), (rs) => d3.sum(rs, (r) => r.users), (r) => r.day)
+        .map(([day, users]) => ({ day, users })).sort((a, b) => (a.day < b.day ? -1 : 1));
+    },
+  });
+  dash.calc('usersNow', {
+    title: 'Registered users now', description: 'The latest day of the registered users series.',
+    inputs: ['users'], fn: (users) => (users.length ? [users[users.length - 1]] : []),
+  });
+  dash.calc('exc', {
+    title: 'Exceptions by type', description: 'Total exceptions per type over the whole export, both environments.',
+    inputs: ['exceptions'],
+    fn: (exceptions) => d3.rollups(exceptions, (rs) => d3.sum(rs, (r) => +r.Count), (r) => r.ExceptionType).map(([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n).slice(0, 8),
+  });
+  dash.calc('deliv', {
+    title: 'Recaps and follow-ups', description: 'Attempts and outcomes of recap and delivery steps for the window filter.',
+    inputs: ['delivFile'],
+    fn: (delivFile) => {
+      const p = dash.params(); const days = [...new Set(delivFile.map((r) => r.day))].sort();
+      return d3.rollups(delivFile.filter((r) => inWin(r.day, p.win, days)), (rs) => {
+        const total = d3.sum(rs, (r) => r.calls);
+        const ok = d3.sum(rs.filter((r) => r.outcome === 'success' || r.outcome === 'accepted'), (r) => r.calls);
+        return { total, okPct: total ? r1((100 * ok) / total) : null, failed: d3.sum(rs.filter((r) => r.outcome === 'failed' || r.outcome === 'timeout'), (r) => r.calls) };
+      }, (r) => r.operation).map(([operation, v]) => ({ operation, ...v })).sort((a, b) => b.total - a.total);
+    },
+  });
+}
+</script>
+
+<script>
+{
+  const { num } = window.DC;
+  const root = document.querySelector('.dc');
+  if (root) root.style.setProperty('--dc-c0', dash.colors[0]), root.style.setProperty('--dc-c1', dash.colors[1]), root.style.setProperty('--dc-c2', dash.colors[2]);
+
+  const fmt = (v, f) => {
+    if (v === null || v === undefined || v === '' || Number.isNaN(+v)) return '—';
+    const x = +v;
+    switch (f) {
+      case 'pct': return x.toFixed(1) + '%';
+      case 'pct2': return x.toFixed(2) + '%';
+      case 's': return x.toFixed(1) + 's';
+      case 's2': return x.toFixed(2) + 's';
+      case 'usd': return '$' + (x >= 100 ? d3.format(',.0f')(x) : x.toFixed(2));
+      case 'k': return d3.format('.3~s')(x).replace('G', 'B');
+      case 'd1': return x.toFixed(1);
+      default: return d3.format(',')(Math.round(x));
+    }
+  };
+  window.DC.fmt = fmt;
+
+  // Tabs and filters: scripts only toggle hidden, class and value here.
+  const show = (id) => {
+    document.querySelectorAll('.dc-sec').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.dc-nav .dc-tab').forEach((b) => { b.classList.toggle('on', b.dataset.tab === id); b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'); });
+    dash.setLink(id);
+  };
+  document.querySelectorAll('.dc-nav .dc-tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+  const start = (location.hash || '').slice(1);
+  if (start && document.getElementById(start) && document.getElementById(start).classList.contains('dc-sec')) show(start);
+  [['f-env', 'env'], ['f-lane', 'lane'], ['f-win', 'win']].forEach(([id, key]) => {
+    document.querySelectorAll('#' + id).forEach((el) => el.addEventListener('change', () => dash.setParams({ [key]: el.value })));
+  });
+  dash.onData(() => {
+    const p = dash.params();
+    [['f-env', 'env'], ['f-lane', 'lane'], ['f-win', 'win']].forEach(([id, key]) => {
+      document.querySelectorAll('#' + id).forEach((el) => { if (document.activeElement !== el) el.value = p[key] || 'all'; });
+    });
+  });
+  let printShown = null;
+  window.addEventListener('beforeprint', () => { if (printShown === null) printShown = [...document.querySelectorAll('.dc-sec')].map((s) => s.hidden); document.querySelectorAll('.dc-sec').forEach((s) => { s.hidden = false; }); });
+  window.addEventListener('afterprint', () => { if (printShown) document.querySelectorAll('.dc-sec').forEach((s, i) => { s.hidden = printShown[i]; }); printShown = null; });
+
+  // KPI figures.
+  dash.draw('kpi', (el) => {
+    const d = dash.data(el.dataset.source);
+    if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+    el.textContent = fmt(d.data[0][el.dataset.field], el.dataset.fmt);
+  });
+
+  dash.draw('finding', (el) => {
+    const k = dash.data('kpi'), v = dash.data('voice');
+    if (k.status !== 'ok' || !k.data[0]) { el.textContent = '—'; return; }
+    const a = k.data[0], b = v.status === 'ok' && v.data[0] ? v.data[0] : {};
+    el.textContent = `Dhi was sent to ${fmt(a.dispatched)} meetings and got into ${fmt(a.joinedPct, 'pct')} of them. It answered ${fmt(b.answered)} voice turns with a median reply time of ${fmt(b.p50s, 's2')}.`;
+  });
+
+  // HTML bar lists.
+  const bars = (el, rows, opt) => {
+    el.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'dc-sub'; p.textContent = 'No data for these filters.'; el.append(p); return; }
+    const max = d3.max(rows, (r) => +r[opt.value]) || 1;
+    rows.forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'dc-bar';
+      const l = document.createElement('span'); l.textContent = r[opt.label];
+      const t = document.createElement('div'); t.className = 't';
+      const f = document.createElement('div'); f.className = 'f';
+      f.style.width = (100 * Math.max(0, +r[opt.value]) / max) + '%';
+      f.style.background = opt.color ? opt.color(r, i) : dash.colors[0];
+      t.append(f);
+      const v = document.createElement('span'); v.className = 'v';
+      v.textContent = opt.text(r);
+      if (opt.mark) { v.dataset.source = opt.mark; v.dataset.field = opt.value; v.dataset.row = String(i); }
+      row.append(l, t, v); el.append(row);
+    });
+  };
+  const failText = (el, d) => {
+    if (d.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'dc-sub'; p.textContent = "This data didn't load."; el.append(p); return true; }
+    if (d.status !== 'ok') { el.replaceChildren(); el.textContent = '—'; return true; }
+    return false;
+  };
+
+  dash.draw('laneBars', (el) => { const d = dash.data('lanes'); if (failText(el, d)) return; bars(el, d.data, { label: 'lane', value: 'joinedPct', mark: 'lanes', text: (r) => `${fmt(r.joinedPct, 'pct')} (${fmt(r.joined)} of ${fmt(r.sent)})`, color: (r) => (r.joinedPct < 60 ? 'var(--cds-chart-status-critical)' : dash.colors[0]) }); });
+  dash.draw('outcomeBars', (el) => { const d = dash.data('voiceOutcomes'); if (failText(el, d)) return; bars(el, d.data, { label: 'outcome', value: 'pct', mark: 'voiceOutcomes', text: (r) => `${fmt(r.pct, 'pct')} (${fmt(r.n)})`, color: (r) => (r.outcome === 'Failed' ? 'var(--cds-chart-status-critical)' : r.outcome === 'Answered' ? dash.colors[0] : 'var(--cds-chart-muted)') }); });
+  dash.draw('stageBars', (el) => { const d = dash.data('stages'); if (failText(el, d)) return; bars(el, d.data, { label: 'stage', value: 'avgMs', mark: 'stages', text: (r) => `${fmt(r.avgMs)} ms`, color: (r, i) => (i === 0 ? dash.colors[0] : 'var(--cds-chart-muted)') }); });
+  dash.draw('endBars', (el) => { const d = dash.data('ends'); if (failText(el, d)) return; bars(el, d.data.slice(0, 8), { label: 'end', value: 'n', mark: 'ends', text: (r) => fmt(r.n), color: (r) => (String(r.end).startsWith('failed') ? 'var(--cds-chart-status-critical)' : String(r.end).startsWith('success') ? dash.colors[0] : 'var(--cds-chart-muted)') }); });
+  dash.draw('excBars', (el) => { const d = dash.data('exc'); if (failText(el, d)) return; bars(el, d.data, { label: 'type', value: 'n', mark: 'exc', text: (r) => fmt(r.n) }); });
+  dash.draw('costBars', (el) => { const d = dash.data('acct'); if (failText(el, d)) return; const rows = d.data.slice().sort((a, b) => b.cost - a.cost).slice(0, 8); bars(el, rows, { label: 'account', value: 'cost', text: (r) => fmt(r.cost, 'usd') }); });
+
+  dash.draw('negNote', (el) => {
+    const v = dash.data('voice');
+    if (v.status !== 'ok' || !v.data[0]) { el.textContent = '—'; return; }
+    el.textContent = `Data note: ${fmt(v.data[0].negative)} voice turns recorded a negative reply time and are left out of the reply-time figures. Turns with no timing are also left out.`;
+  });
+
+  dash.draw('brief', (el) => {
+    const k = dash.data('kpi'), v = dash.data('voice'), l = dash.data('lanes'), e = dash.data('exc');
+    el.replaceChildren();
+    if (k.status !== 'ok' || !k.data[0]) { el.textContent = ''; return; }
+    const a = k.data[0], b = v.status === 'ok' && v.data[0] ? v.data[0] : null;
+    const items = [];
+    items.push([a.notAdmittedPct > 20 ? 'bad' : 'warn', `${fmt(a.notAdmittedPct, 'pct')} of dispatches weren't let in by the host. This is the biggest reason Dhi misses meetings, ahead of ${fmt(a.ourFailures)} failures on our side.`, 'health']);
+    if (l.status === 'ok' && l.data.length > 1) {
+      const worst = l.data.slice().sort((x, y) => x.joinedPct - y.joinedPct)[0];
+      items.push([worst.joinedPct < 60 ? 'bad' : 'warn', `${worst.lane} has the lowest join rate at ${fmt(worst.joinedPct, 'pct')} (${fmt(worst.joined)} of ${fmt(worst.sent)}).`, 'users']);
+    }
+    if (b && b.turns) items.push([b.interruptedPct > 25 ? 'warn' : 'ok', `${fmt(b.interruptedPct, 'pct')} of voice turns were cancelled before finishing. Check how many are people talking over a slow reply.`, 'ai']);
+    if (b && b.p95s !== null) items.push([b.p95s > 2 ? 'warn' : 'ok', `The slowest 5% of replies took ${fmt(b.p95s, 's2')} or more to start.`, 'ai']);
+    if (e.status === 'ok' && e.data[0]) items.push(['warn', `${e.data[0].type} is the most common exception, with ${fmt(e.data[0].n)} in the export.`, 'health']);
+    items.forEach(([cls, text, tab]) => {
+      const li = document.createElement('li'); li.className = cls;
+      const s = document.createElement('span'); s.textContent = text + ' ';
+      const btn = document.createElement('button'); btn.className = 'dc-link';
+      btn.textContent = 'Open ' + document.querySelector(`.dc-nav [data-tab="${tab}"]`).firstChild.textContent.trim() + ' →';
+      btn.addEventListener('click', () => document.querySelector(`.dc-nav [data-tab="${tab}"]`).click());
+      li.append(s, btn); el.append(li);
+    });
+  });
+
+  // Tables.
+  dash.draw('acctRows', (el) => {
+    const d = dash.data('acct'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      [[r.account], [fmt(r.meetings), 'n'], [fmt(r.joinedPct, 'pct'), 'n'], [fmt(r.activeDays), 'n'], [r.firstOk], [fmt(r.voiceTurns), 'n'], [fmt(r.cost, 'usd'), 'n'], [r.last]].forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); });
+      el.append(tr);
+    });
+  });
+  dash.draw('delivRows', (el) => {
+    const d = dash.data('deliv'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      [[r.operation], [fmt(r.total), 'n'], [fmt(r.okPct, 'pct'), 'n'], [fmt(r.failed), 'n']].forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); });
+      el.append(tr);
+    });
+  });
+
+  // SVG time charts with a tooltip.
+  const parse = d3.utcParse('%Y-%m-%d'), dfmt = d3.utcFormat('%b %-d');
+  const timeChart = (el, rows, series, opt) => {
+    el.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'dc-sub'; p.textContent = 'No data for these filters.'; el.append(p); return; }
+    const W = el.clientWidth || 400, H = 240, m = { t: 10, r: 12, b: 26, l: 44 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.day)).range([m.l, W - m.r]).padding(0.25);
+    const top = opt.stack ? d3.max(rows, (r) => d3.sum(series, (s) => +r[s.key] || 0)) : d3.max(rows, (r) => d3.max(series, (s) => +r[s.key] || 0));
+    const y = d3.scaleLinear().domain([0, top || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', opt.aria);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => opt.tick(v)))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
+    const every = Math.ceil(rows.length / Math.max(2, Math.floor((W - m.l) / 60)));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d, i) => (i % every ? '' : dfmt(parse(d)))))
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+    if (opt.stack) {
+      const st = d3.stack().keys(series.map((s) => s.key))(rows);
+      svg.append('g').selectAll('g').data(st).join('g').style('fill', (s, i) => series[i].color)
+        .selectAll('rect').data((s) => s).join('rect').attr('x', (d) => x(d.data.day)).attr('width', x.bandwidth()).attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1])));
+    } else if (opt.line) {
+      series.forEach((s) => {
+        const pts = rows.filter((r) => r[s.key] !== null && r[s.key] !== undefined);
+        svg.append('path').datum(pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
+          .attr('d', d3.line().x((r) => x(r.day) + x.bandwidth() / 2).y((r) => y(+r[s.key])));
+        svg.append('g').selectAll('circle').data(pts).join('circle').attr('r', 3).style('fill', s.color).attr('cx', (r) => x(r.day) + x.bandwidth() / 2).attr('cy', (r) => y(+r[s.key]));
+      });
+    } else {
+      svg.append('g').selectAll('rect').data(rows).join('rect').style('fill', series[0].color).attr('x', (r) => x(r.day)).attr('width', x.bandwidth()).attr('y', (r) => y(+r[series[0].key] || 0)).attr('height', (r) => y(0) - y(+r[series[0].key] || 0));
+    }
+    const tip = document.createElement('div'); tip.className = 'dc-tip'; tip.hidden = true; el.append(tip);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.day) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.replaceChildren();
+        const h = document.createElement('div'); h.textContent = dfmt(parse(r.day)); h.style.fontWeight = '600'; tip.append(h);
+        series.forEach((s) => { const line = document.createElement('div'); line.textContent = `${s.label}: ${opt.val(r[s.key])}`; tip.append(line); });
+        tip.hidden = false;
+        const [px] = d3.pointer(ev, el);
+        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tip.offsetWidth) + 'px'; tip.style.top = '8px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  };
+
+  dash.draw('dailyChart', (el) => {
+    const d = dash.data('daily'); if (failText(el, d)) return;
+    timeChart(el, d.data, [{ key: 'joined', label: 'Joined', color: dash.colors[0] }, { key: 'notAdmitted', label: 'Not let in', color: dash.colors[1] }, { key: 'failed', label: 'Our failure', color: 'var(--cds-chart-status-critical)' }],
+      { stack: true, aria: 'Stacked bars of meetings per day by join result', tick: (v) => d3.format('~s')(v), val: (v) => fmt(v) });
+  });
+  dash.draw('costChart', (el) => {
+    const d = dash.data('daily'); if (failText(el, d)) return;
+    timeChart(el, d.data, [{ key: 'cost', label: 'Cost', color: dash.colors[0] }], { aria: 'Bars of AI and speech cost per day', tick: (v) => '$' + v, val: (v) => fmt(v, 'usd') });
+  });
+  dash.draw('replyChart', (el) => {
+    const d = dash.data('voiceDays'); if (failText(el, d)) return;
+    timeChart(el, d.data, [{ key: 'p50s', label: 'Median', color: dash.colors[0] }, { key: 'p95s', label: 'Slowest 5%', color: dash.colors[1] }], { line: true, aria: 'Lines of median and 95th percentile reply time per day', tick: (v) => v + 's', val: (v) => fmt(v, 's2') });
+  });
+  dash.draw('usersChart', (el) => {
+    const d = dash.data('users'); if (failText(el, d)) return;
+    timeChart(el, d.data, [{ key: 'users', label: 'Registered users', color: dash.colors[0] }], { line: true, aria: 'Line of registered users per day', tick: (v) => d3.format('~s')(v), val: (v) => fmt(v) });
+  });
+  dash.draw('platformChart', (el) => {
+    const d = dash.data('platform'); if (failText(el, d)) return;
+    const rows = d3.rollups(d.data, (rs) => Object.fromEntries(rs.map((r) => [r.reason, +r.count])), (r) => r.day).map(([day, v]) => ({ day, probe: v.ProbeFailed || 0, term: v.ContainerTerminated || 0, exit: v.ProcessExited || 0 })).sort((a, b) => (a.day < b.day ? -1 : 1));
+    timeChart(el, rows, [{ key: 'probe', label: 'Failed health probes', color: dash.colors[0] }, { key: 'term', label: 'Containers terminated', color: dash.colors[1] }, { key: 'exit', label: 'Processes exited', color: dash.colors[2] }], { line: true, aria: 'Lines of platform signals per day', tick: (v) => d3.format('~s')(v), val: (v) => fmt(v) });
+  });
+}
+</script>
