@@ -26,6 +26,7 @@ labels = {
     '{{RANGE7}}': f"{fmt(last - timedelta(days=6))} – {fmt(last)}",
     '{{RANGE_YEAR}}': f"{fmt(first)} – {fmt(last)}, {last.year}",
     '{{DAYS}}': str(span),
+    '{{LAST}}': fmt(last),
 }
 
 # 4. Assemble the single file.
