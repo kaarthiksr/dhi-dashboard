@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tvami — Gifts with a Soul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#1f2a4d; --indigo-2:#2d3c6b; --madder:#a33a2b; --turmeric:#d9a032;
+    --cream:#f7efe1; --paper:#fbf6ec; --ink:#2a2420; --muted:#6d6257; --leaf:#4f6b4a;
+  }
+  @page{ size:A4; margin:0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#d8d2c6; }
+  body{ font-family:'Jost',sans-serif; color:var(--ink); font-weight:300; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page{
+    width:210mm; height:297mm; position:relative; overflow:hidden;
+    background:var(--paper); margin:10mm auto; page-break-after:always; break-after:page;
+    box-shadow:0 4px 24px rgba(0,0,0,.15);
+  }
+  @media print{ html,body{background:none} .page{ margin:0; box-shadow:none; } }
+  .page:last-child{ page-break-after:auto; break-after:auto; }
+  .serif{ font-family:'Cormorant Garamond',serif; }
+  h1,h2,h3{ font-family:'Cormorant Garamond',serif; font-weight:600; line-height:1.05; }
+  h2{ font-size:44pt; color:var(--indigo); }
+  h3{ font-size:19pt; color:var(--indigo); margin-bottom:2.5mm; }
+  p{ font-size:10.5pt; line-height:1.65; }
+  .kicker{ font-family:'Jost'; font-weight:500; letter-spacing:.32em; text-transform:uppercase; font-size:8pt; color:var(--madder); }
+  .inner{ position:absolute; inset:22mm 20mm 24mm 20mm; }
+  .folio{ position:absolute; bottom:11mm; left:20mm; right:20mm; display:flex; justify-content:space-between;
+          font-size:7.5pt; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); }
+  .rule{ width:22mm; height:2px; background:var(--turmeric); margin:6mm 0; }
+  .border-band{ position:absolute; left:0; right:0; height:9mm; }
+  .lead{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17pt; line-height:1.4; color:var(--indigo-2); }
+
+  /* ---------- Cover ---------- */
+  .cover{ background:var(--indigo); color:var(--cream); }
+  .cover .wordmark{ font-family:'Cormorant Garamond',serif; font-weight:600; font-size:88pt; letter-spacing:.18em; text-align:center; }
+  .cover .tag{ text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22pt; color:var(--turmeric); }
+  .cover .sub{ text-align:center; letter-spacing:.38em; text-transform:uppercase; font-size:8.5pt; font-weight:400; opacity:.85; }
+  .cover .url{ position:absolute; bottom:22mm; width:100%; text-align:center; letter-spacing:.3em; font-size:10pt; font-weight:500; color:var(--cream); }
+
+  /* ---------- Cards ---------- */
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+  .card{ background:#fff; border:1px solid #eadfcb; padding:7mm; border-radius:2mm; position:relative; }
+  .card p{ font-size:9.8pt; }
+  .card .ico{ width:14mm; height:14mm; margin-bottom:4mm; }
+  .pill{ display:inline-block; font-size:7.5pt; letter-spacing:.18em; text-transform:uppercase; color:var(--madder); border:1px solid var(--madder); padding:1mm 2.6mm; border-radius:10mm; margin-bottom:3mm; font-weight:500; }
+
+  .craft{ display:grid; grid-template-columns:64mm 1fr; gap:9mm; align-items:center; padding:8mm 0; border-bottom:1px solid #e6dac4; }
+  .craft:last-child{ border-bottom:none; }
+  .swatch{ width:64mm; height:64mm; border-radius:2mm; overflow:hidden; }
+  .craft p{ font-size:10.8pt; }
+  .tip{ margin-top:8mm; display:grid; grid-template-columns:16mm 1fr; gap:5mm; align-items:center; background:var(--cream); padding:7mm 8mm; border-radius:2mm; }
+  .tip p{ font-size:10.5pt; }
+  .region{ font-size:8pt; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-bottom:2mm; }
+
+  .steps{ counter-reset:s; display:grid; gap:6mm; }
+  .step{ display:grid; grid-template-columns:20mm 1fr; gap:6mm; align-items:start; }
+  .step .n{ font-family:'Cormorant Garamond',serif; font-size:46pt; color:var(--turmeric); line-height:.9; font-weight:600; }
+
+  .quote{ font-family:'Cormorant Garamond',serif; font-size:30pt; line-height:1.2; color:var(--cream); font-style:italic; }
+  ul.tick{ list-style:none; }
+  ul.tick li{ font-size:10.5pt; line-height:1.6; padding-left:7mm; position:relative; margin-bottom:2.2mm; }
+  ul.tick li::before{ content:""; position:absolute; left:0; top:2.2mm; width:3mm; height:3mm; background:var(--turmeric); transform:rotate(45deg); }
+</style>
+</head>
+<body>
+
+<!-- Reusable SVG defs -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- block-print border pattern -->
+    <pattern id="band" width="36" height="34" patternUnits="userSpaceOnUse">
+      <rect width="36" height="34" fill="#a33a2b"/>
+      <path d="M18 5 L27 17 L18 29 L9 17 Z" fill="#d9a032"/>
+      <circle cx="18" cy="17" r="3.2" fill="#a33a2b"/>
+      <circle cx="0" cy="17" r="2.4" fill="#f7efe1"/><circle cx="36" cy="17" r="2.4" fill="#f7efe1"/>
+    </pattern>
+    <pattern id="bandIndigo" width="36" height="34" patternUnits="userSpaceOnUse">
+      <rect width="36" height="34" fill="#1f2a4d"/>
+      <path d="M18 5 L27 17 L18 29 L9 17 Z" fill="#d9a032"/>
+      <circle cx="18" cy="17" r="3.2" fill="#1f2a4d"/>
+      <circle cx="0" cy="17" r="2.4" fill="#f7efe1"/><circle cx="36" cy="17" r="2.4" fill="#f7efe1"/>
+    </pattern>
+    <!-- lotus symbol -->
+    <symbol id="lotus" viewBox="0 0 120 80">
+      <path d="M60 6 C72 24 72 46 60 66 C48 46 48 24 60 6 Z"/>
+      <path d="M60 66 C46 52 32 40 14 36 C18 54 36 66 60 66 Z"/>
+      <path d="M60 66 C74 52 88 40 106 36 C102 54 84 66 60 66 Z"/>
+      <path d="M60 66 C40 64 22 58 4 56 C14 68 36 74 60 66 Z" opacity=".75"/>
+      <path d="M60 66 C80 64 98 58 116 56 C106 68 84 74 60 66 Z" opacity=".75"/>
+    </symbol>
+    <!-- paisley -->
+    <symbol id="paisley" viewBox="0 0 100 140">
+      <path d="M50 135 C10 120 5 70 30 40 C48 18 78 10 85 30 C92 52 70 60 62 48 C56 38 66 30 72 34" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M50 120 C22 108 20 74 38 52 C50 38 66 34 72 44" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/>
+      <circle cx="44" cy="88" r="6" fill="currentColor"/>
+      <circle cx="54" cy="70" r="4" fill="currentColor" opacity=".7"/>
+      <circle cx="40" cy="106" r="3" fill="currentColor" opacity=".6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ PAGE 1 · COVER ============ -->
+<section class="page cover">
+  <svg class="border-band" style="top:0" width="100%" height="34"><rect width="100%" height="34" fill="url(#band)"/></svg>
+  <svg class="border-band" style="bottom:0" width="100%" height="34"><rect width="100%" height="34" fill="url(#band)"/></svg>
+
+  <!-- mandala -->
+  <svg style="position:absolute; left:50%; top:30mm; transform:translateX(-50%)" width="420" height="420" viewBox="-210 -210 420 420">
+    <g fill="none" stroke="#d9a032" stroke-width="1.2" opacity=".9">
+      <circle r="200" opacity=".35"/><circle r="182" opacity=".5"/><circle r="120"/><circle r="70"/>
+    </g>
+    <g fill="#d9a032" opacity=".9">
+      <!-- 16 petals -->
+      <g id="pet"><path d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/></g>
+    </g>
+    <g fill="#d9a032">
+      <path transform="rotate(0)"   d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(22.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(45)"  d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(67.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(90)"  d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(112.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(135)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(157.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(180)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(202.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(225)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(247.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(270)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(292.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(315)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+      <path transform="rotate(337.5)" d="M0 -180 C14 -150 14 -130 0 -122 C-14 -130 -14 -150 0 -180 Z"/>
+    </g>
+    <g fill="none" stroke="#a33a2b" stroke-width="10" stroke-dasharray="2 14" opacity=".9"><circle r="150"/></g>
+    <use href="#lotus" x="-62" y="-50" width="124" height="84" fill="#d9a032"/>
+  </svg>
+
+  <div style="position:absolute; top:168mm; width:100%;">
+    <div class="wordmark">TVAMI</div>
+    <div class="tag" style="margin-top:2mm">Gifts with a soul.</div>
+    <div class="sub" style="margin-top:9mm">Handmade by the artisans of India</div>
+  </div>
+  <div class="url">WWW.TVAMI.COM</div>
+</section>
+
+<!-- ============ PAGE 2 · THE IDEA ============ -->
+<section class="page">
+  <svg class="border-band" style="top:0; height:5mm" width="100%" height="18"><rect width="100%" height="18" fill="url(#bandIndigo)"/></svg>
+  <div class="inner">
+    <div class="kicker">Welcome</div>
+    <h2 style="margin-top:5mm">The best gifts<br>carry a story.</h2>
+    <div class="rule"></div>
+    <p class="lead" style="max-width:150mm">A gift is more than an object. It is a way of saying <em>“I thought of you.”</em> When that gift has been woven, painted or plaited by hand, it says something more: that someone, somewhere, poured their skill and patience into it as well.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10mm; margin-top:14mm;">
+      <div>
+        <h3>What’s in a name</h3>
+        <p><strong style="font-weight:500">Tvam</strong> is a Sanskrit word meaning your true essence: your authentic nature. Tvami brings that idea to gifting. Every piece is genuine, rooted in a living tradition, and made to be treasured rather than tossed aside.</p>
+      </div>
+      <div>
+        <h3>What you’ll find here</h3>
+        <p>Handloom sarees, folk and tribal paintings, wall art, home décor and heirloom crafts, all sourced directly from artisans and craft clusters across India and gathered in one place at <strong style="font-weight:500">tvami.com</strong>.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:16mm; background:var(--cream); border-left:3px solid var(--madder); padding:8mm 10mm;">
+      <p class="serif" style="font-size:16pt; line-height:1.4; color:var(--indigo); font-style:italic;">“Every single piece featured by Tvami is handmade by artisans in their homes or at cluster set-ups.”</p>
+      <p style="margin-top:3mm; font-size:8.5pt; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)">— The Tvami promise</p>
+    </div>
+
+    <svg style="position:absolute; right:-6mm; bottom:-4mm; color:var(--turmeric); opacity:.25" width="160" height="224"><use href="#paisley" width="160" height="224"/></svg>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>02</span></div>
+</section>
+
+<!-- ============ PAGE 3 · WHY HANDMADE ============ -->
+<section class="page" style="background:var(--indigo); color:var(--cream)">
+  <div class="inner">
+    <div class="kicker" style="color:var(--turmeric)">Why gift handmade</div>
+    <h2 style="margin-top:5mm; color:var(--cream)">Four reasons a<br>handmade gift<br>means more.</h2>
+    <div class="rule"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12mm 10mm; margin-top:10mm;">
+      <div>
+        <div class="serif" style="font-size:40pt; color:var(--turmeric); line-height:1">i.</div>
+        <h3 style="color:var(--cream)">It is one of a kind</h3>
+        <p style="opacity:.88">No two handwoven sarees or hand-painted canvases are exactly alike. Small variations are the maker’s signature, not a flaw.</p>
+      </div>
+      <div>
+        <div class="serif" style="font-size:40pt; color:var(--turmeric); line-height:1">ii.</div>
+        <h3 style="color:var(--cream)">It carries heritage</h3>
+        <p style="opacity:.88">Many of these crafts have been passed down through families for generations. Your gift keeps a tradition alive.</p>
+      </div>
+      <div>
+        <div class="serif" style="font-size:40pt; color:var(--turmeric); line-height:1">iii.</div>
+        <h3 style="color:var(--cream)">It supports real people</h3>
+        <p style="opacity:.88">Tvami is a social enterprise working to strengthen village craft economies, so your purchase reaches the hands that made it.</p>
+      </div>
+      <div>
+        <div class="serif" style="font-size:40pt; color:var(--turmeric); line-height:1">iv.</div>
+        <h3 style="color:var(--cream)">It lasts</h3>
+        <p style="opacity:.88">Natural fibres, careful work and timeless design make gifts that are used, loved and handed on, not forgotten in a drawer.</p>
+      </div>
+    </div>
+    <div style="margin-top:22mm; border-top:1px solid rgba(217,160,50,.5); padding-top:12mm; text-align:center">
+      <p class="quote" style="font-size:28pt">One gift. One artisan.<br>One tradition kept alive.</p>
+    </div>
+  </div>
+  <svg class="border-band" style="bottom:0" width="100%" height="34"><rect width="100%" height="34" fill="url(#band)"/></svg>
+  <div class="folio" style="color:#c9c3d6; bottom:15mm"><span>Tvami · Gifts with a soul</span><span>03</span></div>
+</section>
+
+<!-- ============ PAGE 4 · OCCASIONS ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">A gift for every moment</div>
+    <h2 style="margin-top:5mm">Occasions, made<br>memorable.</h2>
+    <div class="rule"></div>
+
+    <div class="grid2" style="margin-top:4mm">
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><circle cx="22" cy="32" r="14" fill="none" stroke="#a33a2b" stroke-width="3"/><circle cx="38" cy="32" r="14" fill="none" stroke="#d9a032" stroke-width="3"/></svg>
+        <h3>Weddings</h3>
+        <p>Handloom sarees for the bride’s trousseau, fine woven mats and heirloom art for the couple’s new home: gifts the family will remember.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><path d="M30 10 C38 22 38 30 30 36 C22 30 22 22 30 10 Z" fill="#d9a032"/><path d="M12 40 Q30 56 48 40 Z" fill="#a33a2b"/></svg>
+        <h3>Festivals</h3>
+        <p>Diwali, Pongal, Onam, Durga Puja, Eid, Christmas. Mark the season with something rooted in India’s own craft traditions.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><path d="M10 30 L30 12 L50 30 V50 H10 Z" fill="none" stroke="#1f2a4d" stroke-width="3"/><rect x="25" y="36" width="10" height="14" fill="#d9a032"/></svg>
+        <h3>Housewarmings</h3>
+        <p>A Gond painting for the living room or a handcrafted décor piece makes a new house feel like a home from day one.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><rect x="12" y="24" width="36" height="26" fill="none" stroke="#a33a2b" stroke-width="3"/><path d="M12 24 H48 M30 24 V50" stroke="#a33a2b" stroke-width="3"/><path d="M30 24 C22 10 14 18 30 24 C46 18 38 10 30 24" fill="#d9a032"/></svg>
+        <h3>Birthdays &amp; anniversaries</h3>
+        <p>Skip the predictable. Choose a piece with a story you can tell as they unwrap it.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><circle cx="30" cy="30" r="18" fill="none" stroke="#1f2a4d" stroke-width="3"/><path d="M21 31 L28 38 L40 24" fill="none" stroke="#d9a032" stroke-width="4"/></svg>
+        <h3>Thank-yous &amp; farewells</h3>
+        <p>For a mentor, a host, a colleague moving on: a thoughtful handmade gift says what words sometimes can’t.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 60 60"><circle cx="30" cy="30" r="18" fill="none" stroke="#a33a2b" stroke-width="3"/><path d="M12 30 H48 M30 12 C20 22 20 38 30 48 C40 38 40 22 30 12" fill="none" stroke="#a33a2b" stroke-width="2"/></svg>
+        <h3>Friends abroad</h3>
+        <p>Send a piece of India to family and friends overseas: a gift that is unmistakably, beautifully Indian.</p>
+      </div>
+    </div>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>04</span></div>
+</section>
+
+<!-- ============ PAGE 5 · CRAFTS SHOWCASE I ============ -->
+<section class="page">
+  <svg class="border-band" style="top:0; height:5mm" width="100%" height="18"><rect width="100%" height="18" fill="url(#band)"/></svg>
+  <div class="inner">
+    <div class="kicker">The collection · Part one</div>
+    <h2 style="margin-top:5mm">Woven by hand.</h2>
+    <div class="rule"></div>
+
+    <div class="craft">
+      <svg class="swatch" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="#7a1f2b"/>
+        <g stroke="#d9a032" stroke-width="2" opacity=".55">
+          <path d="M0 20 H200 M0 40 H200 M0 60 H200 M0 80 H200 M0 100 H200 M0 120 H200"/>
+        </g>
+        <rect y="140" width="200" height="60" fill="#1f2a4d"/>
+        <g fill="#d9a032"><path d="M10 170 l10 -18 l10 18 z M40 170 l10 -18 l10 18 z M70 170 l10 -18 l10 18 z M100 170 l10 -18 l10 18 z M130 170 l10 -18 l10 18 z M160 170 l10 -18 l10 18 z"/></g>
+        <rect y="136" width="200" height="4" fill="#d9a032"/><rect y="186" width="200" height="3" fill="#d9a032"/>
+      </svg>
+      <div>
+        <div class="region">Across India · e.g. Ilkal, Karnataka</div>
+        <h3>Handloom sarees</h3>
+        <p>Genuine handwoven sarees from India’s weaving clusters, among them the Ilkal saree of North Karnataka with its distinctive contrast border and pallu. A saree is perhaps the most cherished gift in an Indian family, worn at celebrations and passed from mother to daughter.</p>
+        <p style="margin-top:2mm; color:var(--madder); font-weight:400">Perfect for: weddings, trousseau, milestone birthdays, festivals.</p>
+      </div>
+    </div>
+
+    <div class="craft">
+      <svg class="swatch" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="#e9d7a8"/>
+        <g fill="none" stroke="#7a5a2b" stroke-width="1.4" opacity=".6">
+          <path d="M0 10 H200 M0 18 H200 M0 26 H200 M0 34 H200 M0 42 H200 M0 50 H200 M0 58 H200 M0 66 H200 M0 74 H200 M0 82 H200 M0 90 H200 M0 98 H200 M0 106 H200 M0 114 H200 M0 122 H200 M0 130 H200 M0 138 H200 M0 146 H200 M0 154 H200 M0 162 H200 M0 170 H200 M0 178 H200 M0 186 H200 M0 194 H200"/>
+        </g>
+        <rect x="18" y="18" width="164" height="164" fill="none" stroke="#a33a2b" stroke-width="8"/>
+        <rect x="34" y="34" width="132" height="132" fill="none" stroke="#2d3c6b" stroke-width="3"/>
+        <path d="M100 60 L140 100 L100 140 L60 100 Z" fill="#a33a2b"/>
+        <path d="M100 80 L120 100 L100 120 L80 100 Z" fill="#d9a032"/>
+      </svg>
+      <div>
+        <div class="region">Pattamadai · Tirunelveli, Tamil Nadu</div>
+        <h3>Pattamadai mats</h3>
+        <p>Woven from finely split korai grass, Pattamadai mats are prized for a silk-like softness that takes great skill and patience to achieve. Traditionally presented at weddings in Tamil Nadu, they are an heirloom gift that is both useful and beautiful.</p>
+        <p style="margin-top:2mm; color:var(--madder); font-weight:400">Perfect for: weddings, housewarmings, newborn celebrations.</p>
+      </div>
+    </div>
+    <div class="tip"><svg viewBox="0 0 120 80" width="60" height="40"><use href="#lotus" width="120" height="80" fill="#d9a032"/></svg><div><div class="kicker">Gifting tip</div><p style="margin-top:1.5mm">Add a handwritten note about where your gift was woven and who made it. The story turns a beautiful object into an unforgettable gift.</p></div></div>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>05</span></div>
+</section>
+
+<!-- ============ PAGE 6 · CRAFTS SHOWCASE II ============ -->
+<section class="page">
+  <svg class="border-band" style="top:0; height:5mm" width="100%" height="18"><rect width="100%" height="18" fill="url(#bandIndigo)"/></svg>
+  <div class="inner">
+    <div class="kicker">The collection · Part two</div>
+    <h2 style="margin-top:5mm">Painted by hand.</h2>
+    <div class="rule"></div>
+
+    <div class="craft">
+      <svg class="swatch" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="#1f2a4d"/>
+        <!-- Gond-style tree with dot/dash fills -->
+        <path d="M100 190 C96 150 98 120 100 100" stroke="#d9a032" stroke-width="10" fill="none"/>
+        <g>
+          <ellipse cx="100" cy="70" rx="62" ry="50" fill="#a33a2b"/>
+          <ellipse cx="100" cy="70" rx="48" ry="37" fill="#d9a032"/>
+          <ellipse cx="100" cy="70" rx="32" ry="24" fill="#4f6b4a"/>
+        </g>
+        <g fill="#f7efe1">
+          <circle cx="60" cy="62" r="2"/><circle cx="66" cy="52" r="2"/><circle cx="74" cy="44" r="2"/><circle cx="86" cy="38" r="2"/><circle cx="100" cy="36" r="2"/><circle cx="114" cy="38" r="2"/><circle cx="126" cy="44" r="2"/><circle cx="134" cy="52" r="2"/><circle cx="140" cy="62" r="2"/><circle cx="142" cy="74" r="2"/><circle cx="138" cy="86" r="2"/><circle cx="130" cy="96" r="2"/><circle cx="70" cy="96" r="2"/><circle cx="62" cy="86" r="2"/><circle cx="58" cy="74" r="2"/>
+        </g>
+        <g stroke="#1f2a4d" stroke-width="2"><path d="M86 60 v20 M94 56 v28 M102 54 v32 M110 56 v28 M118 60 v20"/></g>
+        <!-- bird -->
+        <path d="M150 150 C160 136 178 140 182 150 C174 152 168 160 150 150 Z" fill="#d9a032"/><circle cx="174" cy="146" r="1.8" fill="#1f2a4d"/>
+      </svg>
+      <div>
+        <div class="region">Gond art · Central India</div>
+        <h3>Gond paintings</h3>
+        <p>Made by the Gond tribal community, these paintings turn trees, animals and birds into vivid patterns of dots, dashes and lines. Each one tells a story from nature and folklore, and makes a striking, conversation-starting gift for any wall.</p>
+        <p style="margin-top:2mm; color:var(--madder); font-weight:400">Perfect for: housewarmings, office spaces, art lovers.</p>
+      </div>
+    </div>
+
+    <div class="craft">
+      <svg class="swatch" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="#a33a2b"/>
+        <rect x="10" y="10" width="180" height="85" fill="#f0d9a6"/>
+        <rect x="10" y="105" width="180" height="85" fill="#f0d9a6"/>
+        <g stroke="#1f2a4d" stroke-width="2" fill="none">
+          <rect x="10" y="10" width="180" height="85"/><rect x="10" y="105" width="180" height="85"/>
+        </g>
+        <!-- figures -->
+        <g fill="#1f2a4d"><circle cx="50" cy="38" r="9"/><circle cx="100" cy="38" r="9"/><circle cx="150" cy="38" r="9"/></g>
+        <g fill="#d9a032"><path d="M38 90 L50 50 L62 90 Z"/><path d="M88 90 L100 50 L112 90 Z"/></g>
+        <path d="M138 90 L150 50 L162 90 Z" fill="#4f6b4a"/>
+        <g fill="#1f2a4d"><circle cx="60" cy="134" r="9"/><circle cx="140" cy="134" r="9"/></g>
+        <path d="M48 185 L60 145 L72 185 Z" fill="#4f6b4a"/><path d="M128 185 L140 145 L152 185 Z" fill="#d9a032"/>
+        <path d="M84 170 C92 150 108 150 116 170 Z" fill="#a33a2b"/>
+      </svg>
+      <div>
+        <div class="region">Cheriyal · Telangana</div>
+        <h3>Cheriyal scroll art</h3>
+        <p>A centuries-old narrative tradition from Telangana. Bold red backgrounds and expressive figures depict epics and village life, panel by panel, like a story told in pictures. A truly distinctive gift that few people will have seen before.</p>
+        <p style="margin-top:2mm; color:var(--madder); font-weight:400">Perfect for: collectors, teachers, friends abroad.</p>
+      </div>
+    </div>
+
+    <div class="tip"><svg viewBox="0 0 120 80" width="60" height="40"><use href="#lotus" width="120" height="80" fill="#d9a032"/></svg><div><div class="kicker">Gifting tip</div><p style="margin-top:1.5mm">Paintings are flat, light and unmistakably Indian, which makes them ideal gifts to carry or send to friends and family abroad.</p></div></div>
+    <p style="margin-top:5mm; font-size:9.5pt; color:var(--muted)">…and much more on <strong style="font-weight:500; color:var(--indigo)">tvami.com</strong>: wall art, home décor and crafts from across the country.</p>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>06</span></div>
+</section>
+
+<!-- ============ PAGE 7 · GIFTS FIT FOR THE WORLD ============ -->
+<section class="page" style="background:var(--madder); color:var(--cream)">
+  <svg style="position:absolute; right:-30mm; top:-30mm; opacity:.15" width="460" height="460" viewBox="0 0 120 80"><use href="#lotus" width="120" height="80" fill="#f7efe1"/></svg>
+  <div class="inner">
+    <div class="kicker" style="color:var(--turmeric)">A signature collection</div>
+    <h2 style="margin-top:5mm; color:var(--cream)">Gifts fit for<br>heads of state.</h2>
+    <div class="rule"></div>
+    <p class="quote" style="max-width:150mm; margin-top:8mm">When India greets the world, it often does so with a handmade gift.</p>
+    <p style="max-width:140mm; margin-top:10mm; font-size:11.5pt; opacity:.92">Tvami has a dedicated collection of the crafts that Prime Minister Narendra Modi has presented to foreign dignitaries: pieces chosen to represent the very best of India’s craft heritage on the world stage.</p>
+    <p style="max-width:140mm; margin-top:5mm; font-size:11.5pt; opacity:.92">Now you can give the same kind of gift to the people who matter to you. It’s an easy way to make someone feel like a VIP.</p>
+
+    <div style="margin-top:18mm; display:flex; gap:6mm; flex-wrap:wrap;">
+      <span class="pill" style="color:var(--cream); border-color:var(--cream)">Diplomatic heritage</span>
+      <span class="pill" style="color:var(--cream); border-color:var(--cream)">Iconic Indian crafts</span>
+      <span class="pill" style="color:var(--cream); border-color:var(--cream)">A story in every piece</span>
+    </div>
+
+    <div style="position:absolute; bottom:6mm; left:0; right:0; border-top:1px solid rgba(247,239,225,.4); padding-top:6mm">
+      <p style="font-size:10pt; letter-spacing:.12em; text-transform:uppercase; font-weight:500">Explore the collection at tvami.com → Featured Crafts</p>
+    </div>
+  </div>
+  <div class="folio" style="color:#f3d9cf"><span>Tvami · Gifts with a soul</span><span>07</span></div>
+</section>
+
+<!-- ============ PAGE 8 · GIFT GUIDE ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">The Tvami gift finder</div>
+    <h2 style="margin-top:5mm">Who are you<br>gifting?</h2>
+    <div class="rule"></div>
+
+    <table style="width:100%; border-collapse:collapse; margin-top:4mm; font-size:10pt;">
+      <thead>
+        <tr style="text-align:left; color:var(--muted); font-size:8pt; letter-spacing:.2em; text-transform:uppercase;">
+          <th style="padding:3mm 0; border-bottom:2px solid var(--indigo); font-weight:500; width:34%">If they are…</th>
+          <th style="padding:3mm 0; border-bottom:2px solid var(--indigo); font-weight:500; width:33%">Consider…</th>
+          <th style="padding:3mm 0; border-bottom:2px solid var(--indigo); font-weight:500">Because…</th>
+        </tr>
+      </thead>
+      <tbody style="line-height:1.5">
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The bride-to-be</span></td><td style="border-bottom:1px solid #e6dac4">A handloom saree</td><td style="border-bottom:1px solid #e6dac4">It becomes part of her story, and maybe her daughter’s.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The newlyweds</span></td><td style="border-bottom:1px solid #e6dac4">A Pattamadai mat</td><td style="border-bottom:1px solid #e6dac4">A traditional wedding gift, made to last a lifetime.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The new homeowner</span></td><td style="border-bottom:1px solid #e6dac4">Wall art or home décor</td><td style="border-bottom:1px solid #e6dac4">It gives bare walls a soul from the very first day.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The art lover</span></td><td style="border-bottom:1px solid #e6dac4">A Gond or Cheriyal painting</td><td style="border-bottom:1px solid #e6dac4">These are living folk art forms rather than prints.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The friend overseas</span></td><td style="border-bottom:1px solid #e6dac4">A Featured Craft</td><td style="border-bottom:1px solid #e6dac4">It is the same kind of gift India gives the world.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0; border-bottom:1px solid #e6dac4"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The mentor or boss</span></td><td style="border-bottom:1px solid #e6dac4">A framed folk painting</td><td style="border-bottom:1px solid #e6dac4">It is elegant and memorable, and it doesn’t try too hard.</td></tr>
+        <tr><td style="padding:4.5mm 4mm 4.5mm 0;"><span class="serif" style="font-size:15pt; color:var(--indigo); font-weight:600">The person who has everything</span></td><td>Something truly one-of-a-kind</td><td>No one else will have exactly the same piece.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>08</span></div>
+</section>
+
+<!-- ============ PAGE 9 · HOW IT WORKS + GIFTING TOGETHER ============ -->
+<section class="page">
+  <svg class="border-band" style="top:0; height:5mm" width="100%" height="18"><rect width="100%" height="18" fill="url(#band)"/></svg>
+  <div class="inner">
+    <div class="kicker">Simple, transparent, thoughtful</div>
+    <h2 style="margin-top:5mm">Gifting with Tvami.</h2>
+    <div class="rule"></div>
+
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Browse</h3><p>Visit <strong style="font-weight:500">tvami.com</strong> and explore sarees, paintings, décor and featured crafts, each with the story of where it comes from.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Choose</h3><p>Pick the piece that suits the person and the occasion. Not sure? Message us and we’ll help you find the right gift.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Order with confidence</h3><p>Clear, honest pricing: besides GST, the only extra cost is shipping.</p></div></div>
+      <div class="step"><div class="n">4</div><div><h3>Delight them</h3><p>Your gift arrives carrying the skill of an Indian artisan and the warmth of your thought.</p></div></div>
+    </div>
+
+    <div style="margin-top:12mm; background:var(--indigo); color:var(--cream); padding:9mm 10mm; border-radius:2mm; display:grid; grid-template-columns:1fr 1fr; gap:8mm;">
+      <div>
+        <div class="kicker" style="color:var(--turmeric)">Gifting for many?</div>
+        <h3 style="color:var(--cream); margin-top:3mm">Festive, corporate &amp; wedding gifting</h3>
+        <p style="opacity:.9">Planning gifts for a team, clients, guests or a big family celebration? Get in touch and talk to us about what you have in mind.</p>
+      </div>
+      <ul class="tick" style="align-self:center">
+        <li>Diwali &amp; year-end gifts for teams and clients</li>
+        <li>Wedding favours &amp; family gifts</li>
+        <li>Thank-you gifts for speakers &amp; guests</li>
+        <li>Gifts that reflect your values</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Tvami · Gifts with a soul</span><span>09</span></div>
+</section>
+
+<!-- ============ PAGE 10 · BACK COVER / CONTACT ============ -->
+<section class="page cover">
+  <svg class="border-band" style="top:0" width="100%" height="34"><rect width="100%" height="34" fill="url(#band)"/></svg>
+  <svg class="border-band" style="bottom:0" width="100%" height="34"><rect width="100%" height="34" fill="url(#band)"/></svg>
+
+  <div style="position:absolute; top:36mm; left:20mm; right:20mm; text-align:center">
+    <svg width="130" height="88" viewBox="0 0 120 80"><use href="#lotus" width="120" height="80" fill="#d9a032"/></svg>
+    <p class="quote" style="margin-top:8mm; font-size:32pt">Give a gift that has<br>a soul of its own.</p>
+    <p style="margin-top:8mm; font-size:11pt; opacity:.85; max-width:130mm; margin-left:auto; margin-right:auto">Every Tvami gift is handmade by an Indian artisan, and every purchase helps keep a craft, a family and a village tradition thriving.</p>
+  </div>
+
+  <div style="position:absolute; top:150mm; left:30mm; right:30mm; border-top:1px solid rgba(217,160,50,.5); border-bottom:1px solid rgba(217,160,50,.5); padding:10mm 0; display:grid; grid-template-columns:1fr 1fr; gap:8mm 10mm;">
+    <div><div class="kicker" style="color:var(--turmeric)">Shop online</div><p class="serif" style="font-size:20pt; margin-top:2mm">www.tvami.com</p></div>
+    <div><div class="kicker" style="color:var(--turmeric)">WhatsApp</div><p class="serif" style="font-size:20pt; margin-top:2mm">+91 63646 65722</p></div>
+    <div><div class="kicker" style="color:var(--turmeric)">Email</div><p class="serif" style="font-size:20pt; margin-top:2mm">support@tvami.com</p></div>
+    <div><div class="kicker" style="color:var(--turmeric)">Follow</div><p class="serif" style="font-size:20pt; margin-top:2mm">facebook.com/tvami.crafts</p></div>
+  </div>
+
+  <div style="position:absolute; top:232mm; width:100%; text-align:center">
+    <div class="wordmark" style="font-size:40pt">TVAMI</div>
+    <div class="sub" style="margin-top:3mm">Authentic handlooms, handicrafts &amp; paintings from India · Bengaluru</div>
+  </div>
+</section>
+
+</body>
+</html>
